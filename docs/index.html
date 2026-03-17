@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Chamados – Printbag</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --accent: #06b6d4;
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d2d5e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 100px 24px 80px;
+      text-align: center;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0d0d1f 100%);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,70,229,.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(79,70,229,.2);
+      border: 1px solid rgba(79,70,229,.5);
+      font-size: 13px;
+      color: #a5b4fc;
+      margin-bottom: 20px;
+      letter-spacing: .5px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 36px;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(79,70,229,.4);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 0 30px rgba(79,70,229,.6); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); color: #a5b4fc; }
+
+    /* ── FEATURES ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .section-title p { color: var(--muted); max-width: 560px; margin: 0 auto; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .card:hover { border-color: var(--primary); transform: translateY(-4px); }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .card h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .card p  { font-size: .9rem; color: var(--muted); }
+
+    /* ── STACK ── */
+    .stack-section { background: var(--surface2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      font-size: .875rem;
+      color: var(--text);
+    }
+
+    /* ── ROLES ── */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .role-card .role-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .role-card ul { list-style: none; }
+    .role-card ul li { font-size: .875rem; color: var(--muted); padding: 4px 0; padding-left: 16px; position: relative; }
+    .role-card ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+    /* ── INSTALL ── */
+    .code-block {
+      background: #0d0d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .code-block pre {
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: .875rem;
+      color: #e2e8f0;
+      line-height: 1.8;
+    }
+
+    .code-block pre .comment { color: #6272a4; }
+    .code-block pre .cmd     { color: #50fa7b; }
+    .code-block pre .arg     { color: #f1fa8c; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    footer a { color: #a5b4fc; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .divider { height: 1px; background: var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">Laravel 11 · PHP 8.2 · Tailwind CSS</div>
+    <h1>Sistema de Chamados<br>Printbag</h1>
+    <p>Help desk interno completo com gestão de SLAs, equipes, Active Directory e dashboard executivo.</p>
+    <div class="hero-buttons">
+      <a class="btn btn-primary" href="https://github.com/Levoratoo/Sistema-chamado" target="_blank">
+        &#xe606; Ver no GitHub
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/Levoratoo/Sistema-chamado#instalação" target="_blank">
+        📖 Documentação
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <main class="section">
+    <div class="section-title">
+      <h2>Funcionalidades Principais</h2>
+      <p>Tudo que você precisa para gerenciar chamados internos com eficiência.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon" style="background:rgba(79,70,229,.2)">🎫</div>
+        <h3>Gestão de Chamados</h3>
+        <p>Criação, atribuição, acompanhamento e resolução de chamados com histórico completo e timeline.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(6,182,212,.2)">⏱️</div>
+        <h3>SLA Inteligente</h3>
+        <p>Cálculo automático de prazos baseado em categoria (TI, ERP, Financeiro) e prioridade (Crítica → Baixa).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(16,185,129,.2)">👥</div>
+        <h3>Integração Active Directory</h3>
+        <p>Sincronização de usuários via LDAP/AD com autenticação centralizada.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(245,158,11,.2)">📊</div>
+        <h3>Dashboard Executivo</h3>
+        <p>Visão geral com métricas, chamados recentes, indicadores de SLA e relatórios gerenciais.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(239,68,68,.2)">💬</div>
+        <h3>Comentários & Anexos</h3>
+        <p>Comentários públicos e notas internas, upload seguro de arquivos com controle de acesso.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:rgba(168,85,247,.2)">🔌</div>
+        <h3>API REST</h3>
+        <p>Endpoints completos para integração com outros sistemas via Sanctum. Coleção Postman inclusa.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- STACK -->
+  <div class="stack-section">
+    <div class="section">
+      <div class="section-title">
+        <h2>Stack Técnica</h2>
+        <p>Construído com tecnologias modernas e battle-tested.</p>
+      </div>
+      <div class="pills">
+        <span class="pill">Laravel 11</span>
+        <span class="pill">PHP 8.2+</span>
+        <span class="pill">Tailwind CSS 3</span>
+        <span class="pill">Alpine.js</span>
+        <span class="pill">Vite</span>
+        <span class="pill">MySQL 8 / MariaDB</span>
+        <span class="pill">Laravel Sanctum</span>
+        <span class="pill">LDAP / Active Directory</span>
+        <span class="pill">Docker</span>
+        <span class="pill">PHPUnit / Pest</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <div class="section">
+    <div class="section-title">
+      <h2>Sistema de Permissões</h2>
+      <p>Quatro níveis de acesso com controle granular.</p>
+    </div>
+    <div class="roles-grid">
+      <div class="role-card">
+        <div class="role-name">🛡️ Admin</div>
+        <ul>
+          <li>Acesso total ao sistema</li>
+          <li>Gestão de usuários e equipes</li>
+          <li>Configuração de SLAs</li>
+          <li>Todos os chamados</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name">📋 Gestor</div>
+        <ul>
+          <li>Chamados da equipe</li>
+          <li>Gestão de categorias</li>
+          <li>Relatórios e métricas</li>
+          <li>Atribuição de chamados</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name">🎧 Atendente</div>
+        <ul>
+          <li>Chamados atribuídos</li>
+          <li>Atualização de status</li>
+          <li>Notas internas</li>
+          <li>Upload de anexos</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-name">👤 Usuário</div>
+        <ul>
+          <li>Criação de chamados</li>
+          <li>Próprios chamados</li>
+          <li>Comentários públicos</li>
+          <li>Upload de anexos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="stack-section">
+    <div class="section">
+      <div class="section-title">
+        <h2>Instalação Rápida</h2>
+        <p>Em minutos você já terá o sistema rodando localmente.</p>
+      </div>
+      <div class="code-block">
+        <pre><span class="comment"># 1. Clone o repositório</span>
+<span class="cmd">git</span> <span class="arg">clone https://github.com/Levoratoo/Sistema-chamado.git</span>
+<span class="cmd">cd</span> <span class="arg">Sistema-chamado</span>
+
+<span class="comment"># 2. Instale as dependências</span>
+<span class="cmd">composer</span> <span class="arg">install</span>
+<span class="cmd">npm</span> <span class="arg">install</span>
+
+<span class="comment"># 3. Configure o ambiente</span>
+<span class="cmd">cp</span> <span class="arg">env.example .env</span>
+<span class="cmd">php artisan</span> <span class="arg">key:generate</span>
+
+<span class="comment"># 4. Migre e popule o banco</span>
+<span class="cmd">php artisan</span> <span class="arg">migrate --seed</span>
+
+<span class="comment"># 5. Compile os assets e inicie</span>
+<span class="cmd">npm run</span> <span class="arg">build</span>
+<span class="cmd">php artisan</span> <span class="arg">serve --port=8080</span></pre>
+      </div>
+      <p style="text-align:center;margin-top:20px;color:var(--muted);font-size:.9rem;">
+        Acesse <strong style="color:#a5b4fc">http://localhost:8080</strong> &nbsp;·&nbsp;
+        Login padrão: <strong style="color:#a5b4fc">admin@local</strong> / <strong style="color:#a5b4fc">password</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Desenvolvido com ❤️ por <strong>Pedro Levorato</strong> para <strong>Printbag Embalagens</strong></p>
+    <p style="margin-top:8px">
+      <a href="https://github.com/Levoratoo/Sistema-chamado" target="_blank">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/Levoratoo/Sistema-chamado/issues" target="_blank">Issues</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/Levoratoo/Sistema-chamado/blob/main/README.md" target="_blank">Documentação</a>
+    </p>
+  </footer>
+
+</body>
+</html>
