@@ -24,6 +24,10 @@ class User extends Authenticatable
         'role_id',
         'team_id',
         'profile_photo',
+        'ad_guid',
+        'ad_dn',
+        'ad_sync_at',
+        'is_ad_user',
     ];
 
     protected $hidden = [
@@ -34,6 +38,8 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'ad_sync_at' => 'datetime',
+        'is_ad_user' => 'boolean',
     ];
 
     public function role(): BelongsTo

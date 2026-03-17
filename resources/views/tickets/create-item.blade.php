@@ -241,3 +241,10 @@ dropZone.addEventListener('drop', function(e) {
 
 
 
+
+
+
+
+
+
+

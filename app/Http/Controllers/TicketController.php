@@ -824,7 +824,31 @@ class TicketController extends Controller
 
     public function store(TicketStoreRequest $request): RedirectResponse
     {
+        // Proteção contra reenvio de formulário
+        $submissionKey = 'ticket_submission_' . md5($request->input('title') . $request->input('description') . $request->user()->id);
+        
+        if ($request->session()->has($submissionKey)) {
+            $ticketId = $request->session()->get($submissionKey);
+            $ticket = Ticket::find($ticketId);
+            
+            if ($ticket) {
+                return redirect()->route('tickets.show', $ticket)
+                    ->with('info', 'Este chamado já foi criado anteriormente.');
+            }
+        }
+
         $user = $request->user();
+
+        // Verificar duplicação: mesmo título + descrição + usuário nos últimos 5 minutos
+        $recentTicket = Ticket::where('requester_id', $user->id)
+            ->where('title', Sanitizer::sanitize($request->input('title')))
+            ->where('created_at', '>=', now()->subMinutes(5))
+            ->first();
+
+        if ($recentTicket) {
+            return redirect()->route('tickets.show', $recentTicket)
+                ->with('warning', 'Um chamado similar foi criado recentemente. Evitando duplicação.');
+        }
 
         $ticket = DB::transaction(function () use ($request, $user) {
             // Usar a categoria selecionada pelo usuário ou buscar a primeira disponível
@@ -895,9 +919,15 @@ class TicketController extends Controller
             return $ticket;
         });
 
+        // Marcar submissão na sessão para prevenir reenvio (válido por 5 minutos)
+        $request->session()->put($submissionKey, $ticket->id);
+        $request->session()->put($submissionKey . '_time', now()->timestamp);
+
+        // Redirect 303 (See Other) para evitar reenvio ao pressionar F5 ou voltar
         return redirect()
-            ->route('tickets.create')
-            ->with('success', "Chamado aberto: {$ticket->code}");
+            ->route('tickets.show', $ticket)
+            ->with('success', "Chamado aberto: {$ticket->code}")
+            ->setStatusCode(303);
     }
 
     public function show(Ticket $ticket): View

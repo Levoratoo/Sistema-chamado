@@ -28,3 +28,10 @@ Artisan::command('inspire', function () {
 
 
 
+
+
+
+
+
+
+

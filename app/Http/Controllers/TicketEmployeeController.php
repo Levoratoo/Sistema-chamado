@@ -47,10 +47,19 @@ class TicketEmployeeController extends Controller
         $user = $request->user();
 
         $ticket = DB::transaction(function () use ($request, $user, $slaService, $notificationService) {
-            // Buscar área TI
-            $tiArea = Area::where('name', 'LIKE', '%TI%')->first();
+            // Buscar área TI - tentar exato primeiro, depois LIKE, depois criar se não existir
+            $tiArea = Area::where('name', 'TI')->first();
+            
             if (!$tiArea) {
-                $tiArea = Area::first(); // Fallback
+                $tiArea = Area::where('name', 'LIKE', '%TI%')->first();
+            }
+            
+            if (!$tiArea) {
+                // Criar área TI se não existir
+                $tiArea = Area::firstOrCreate(
+                    ['name' => 'TI'],
+                    ['active' => true]
+                );
             }
 
             // Buscar categoria padrão

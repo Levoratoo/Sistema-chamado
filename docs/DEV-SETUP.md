@@ -22,7 +22,7 @@ Na raiz do projeto:
 O script executa:
 
 1. Verificação de dependências (PHP, Composer local, runtime Node portátil).
-2. Criação/atualização do `.env` com `APP_URL=http://localhost:4173` e `VITE_DEV_SERVER_URL=http://localhost:5173`.
+2. Criação/atualização do `.env` com `APP_URL=http://localhost:4173` e `VITE_DEV_SERVER_URL=http://localhost:3001`.
 3. Criação das pastas exigidas (`storage/framework/*`, `bootstrap/cache`).
 4. Instalação das dependências PHP (`php bin/composer install`).
 5. Instalação das dependências Node (`node-v20.18.1-win-x64\npm.cmd install`).
@@ -48,7 +48,7 @@ node-v20.18.1-win-x64\npm.cmd install
 Copy-Item env.example .env
 (Get-Content .env) `
   -replace '^APP_URL=.*', 'APP_URL=http://localhost:4173' `
-  -replace '^VITE_DEV_SERVER_URL=.*', 'VITE_DEV_SERVER_URL=http://localhost:5173' |
+  -replace '^VITE_DEV_SERVER_URL=.*', 'VITE_DEV_SERVER_URL=http://localhost:3001' |
     Set-Content .env
 
 # 5. Criar pastas de cache/session
@@ -83,7 +83,7 @@ Executar o backend Laravel (porta 4173):
 php artisan serve --host=0.0.0.0 --port=4173
 ```
 
-Executar o Vite (porta 5173) usando o Node portátil:
+Executar o Vite (porta 3001) usando o Node portátil:
 
 ```powershell
 $env:PATH = "$PWD\node-v20.18.1-win-x64;$env:PATH"
@@ -91,7 +91,7 @@ node-v20.18.1-win-x64\npm.cmd run dev
 ```
 
 - Acesse o sistema via `http://localhost:4173`.
-- O Vite continua ouvindo em `http://localhost:5173` para hot reload.
+- O Vite continua ouvindo em `http://localhost:3001` para hot reload.
 
 ## 6. Comandos úteis
 

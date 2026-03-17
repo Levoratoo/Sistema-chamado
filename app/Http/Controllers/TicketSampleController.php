@@ -29,6 +29,19 @@ class TicketSampleController extends Controller
 
     public function store(Request $request, SlaCalculationService $slaService, NotificationService $notificationService)
     {
+        // Proteção contra reenvio de formulário
+        $submissionKey = 'ticket_submission_' . md5($request->input('motivo') . $request->input('cliente') . $request->input('descricao') . $request->user()->id);
+        
+        if ($request->session()->has($submissionKey)) {
+            $ticketId = $request->session()->get($submissionKey);
+            $ticket = Ticket::find($ticketId);
+            
+            if ($ticket) {
+                return redirect()->route('tickets.show', $ticket)
+                    ->with('info', 'Este chamado já foi criado anteriormente.');
+            }
+        }
+
         $request->validate([
             'motivo' => 'required|string|max:255',
             'cliente' => 'required|string|max:255',
@@ -48,11 +61,32 @@ class TicketSampleController extends Controller
 
         $user = $request->user();
 
+        // Verificar duplicação: mesmo motivo + cliente + descrição + usuário nos últimos 5 minutos
+        $recentTicket = Ticket::where('requester_id', $user->id)
+            ->where('title', 'LIKE', '%' . Sanitizer::sanitize($request->input('cliente')) . '%')
+            ->where('request_type', 'solicitacao-amostra')
+            ->where('created_at', '>=', now()->subMinutes(5))
+            ->first();
+
+        if ($recentTicket) {
+            return redirect()->route('tickets.show', $recentTicket)
+                ->with('warning', 'Um chamado similar foi criado recentemente. Evitando duplicação.');
+        }
+
         $ticket = DB::transaction(function () use ($request, $user, $slaService, $notificationService) {
-            // Buscar área Compras
-            $comprasArea = Area::where('name', 'LIKE', '%Compras%')->first();
+            // Buscar área Compras - tentar exato primeiro, depois LIKE, depois criar se não existir
+            $comprasArea = Area::where('name', 'Compras')->first();
+            
             if (!$comprasArea) {
-                $comprasArea = Area::first(); // Fallback
+                $comprasArea = Area::where('name', 'LIKE', '%Compras%')->first();
+            }
+            
+            if (!$comprasArea) {
+                // Criar área Compras se não existir
+                $comprasArea = Area::firstOrCreate(
+                    ['name' => 'Compras'],
+                    ['active' => true]
+                );
             }
 
             // Buscar categoria padrão
@@ -68,22 +102,81 @@ class TicketSampleController extends Controller
             // Calcular SLA
             $slaData = $slaService->calculateSlaForTicket('solicitacao-amostra', 'medium', $category->id);
 
-            // Montar descrição completa
+            // Mapear setor para nome legível
+            $setorMap = [
+                'almoxarifado' => 'Almoxarifado',
+                'comercial' => 'Comercial',
+                'compras' => 'Compras',
+                'contabilidade' => 'Contabilidade',
+                'controladoria' => 'Controladoria',
+                'diretoria' => 'Diretoria',
+                'engenharia' => 'Engenharia',
+                'expedicao' => 'Expedição',
+                'faturamento' => 'Faturamento',
+                'financeiro' => 'Financeiro',
+                'logistica' => 'Logística',
+                'manutencao' => 'Manutenção',
+                'marketing' => 'Marketing',
+                'orcamento' => 'Orçamento',
+                'pcp' => 'PCP',
+                'pcm' => 'PCM',
+                'pre-impressao' => 'Pré-Impressão',
+                'producao' => 'Produção',
+                'qualidade' => 'Qualidade',
+                'recepcao' => 'Recepção',
+                'recursos-humanos' => 'Recursos Humanos',
+                'seguranca-trabalho' => 'Segurança do Trabalho',
+                'ti' => 'TI',
+                'vendas' => 'Vendas',
+            ];
+            
+            $setorNome = $setorMap[$request->input('setor')] ?? ucfirst(str_replace('-', ' ', $request->input('setor')));
+
+            // Montar descrição completa com TODOS os campos
             $fullDescription = Sanitizer::sanitizeWithFormatting($request->input('descricao') ?? '');
+            
+            $informacoesAdicionais = [];
+            
+            // Campos obrigatórios
+            if ($request->input('motivo')) {
+                $informacoesAdicionais[] = "<strong>Motivo:</strong> " . Sanitizer::sanitize($request->input('motivo'));
+            }
+            if ($request->input('cliente')) {
+                $informacoesAdicionais[] = "<strong>Cliente:</strong> " . Sanitizer::sanitize($request->input('cliente'));
+            }
+            if ($request->input('setor')) {
+                $informacoesAdicionais[] = "<strong>Setor:</strong> " . $setorNome;
+            }
+            if ($request->input('quantidade')) {
+                $informacoesAdicionais[] = "<strong>Quantidade:</strong> " . $request->input('quantidade');
+            }
+            if ($request->input('data_desejada')) {
+                $dataFormatada = \Carbon\Carbon::parse($request->input('data_desejada'))->format('d/m/Y');
+                $informacoesAdicionais[] = "<strong>Data desejada:</strong> " . $dataFormatada;
+            }
+            
+            // Campos opcionais
             if ($request->input('medidas')) {
-                $fullDescription .= "\n\nMedidas: " . Sanitizer::sanitize($request->input('medidas'));
+                $informacoesAdicionais[] = "<strong>Medidas:</strong> " . Sanitizer::sanitize($request->input('medidas'));
             }
             if ($request->input('cor_impressao')) {
-                $fullDescription .= "\nCor/Impressão: " . Sanitizer::sanitize($request->input('cor_impressao'));
+                $informacoesAdicionais[] = "<strong>Cor/Impressão:</strong> " . Sanitizer::sanitize($request->input('cor_impressao'));
             }
             if ($request->input('acabamento')) {
-                $fullDescription .= "\nAcabamento: " . Sanitizer::sanitize($request->input('acabamento'));
+                $informacoesAdicionais[] = "<strong>Acabamento:</strong> " . Sanitizer::sanitize($request->input('acabamento'));
             }
             if ($request->input('acondicionamento')) {
-                $fullDescription .= "\nAcondicionamento: " . Sanitizer::sanitize($request->input('acondicionamento'));
+                $informacoesAdicionais[] = "<strong>Acondicionamento:</strong> " . Sanitizer::sanitize($request->input('acondicionamento'));
+            }
+            if ($request->input('fornecedor')) {
+                $informacoesAdicionais[] = "<strong>Fornecedor:</strong> " . Sanitizer::sanitize($request->input('fornecedor'));
             }
             if ($request->input('observacao')) {
-                $fullDescription .= "\n\nObservações: " . Sanitizer::sanitizeWithFormatting($request->input('observacao') ?? '');
+                $informacoesAdicionais[] = "<strong>Observações:</strong> " . Sanitizer::sanitizeWithFormatting($request->input('observacao') ?? '');
+            }
+            
+            if (!empty($informacoesAdicionais)) {
+                $fullDescription .= "\n\n" . implode("\n", $informacoesAdicionais);
             }
 
             $ticket = Ticket::create([
@@ -145,8 +238,15 @@ class TicketSampleController extends Controller
             return $ticket;
         });
 
-        return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Solicitação de amostra criada com sucesso!');
+        // Marcar submissão na sessão para prevenir reenvio (válido por 5 minutos)
+        $request->session()->put($submissionKey, $ticket->id);
+        $request->session()->put($submissionKey . '_time', now()->timestamp);
+
+        // Redirect 303 (See Other) para evitar reenvio ao pressionar F5 ou voltar
+        return redirect()
+            ->route('tickets.show', $ticket)
+            ->with('success', 'Solicitação de amostra criada com sucesso!')
+            ->setStatusCode(303);
     }
 
     private function generateCode(): string

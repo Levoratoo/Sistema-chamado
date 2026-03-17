@@ -278,6 +278,7 @@
                                    class="hidden">
                         </div>
                     </div>
+                    <div id="attachment-success-messages" class="mt-2 space-y-1"></div>
                     @error('attachments')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
@@ -318,13 +319,25 @@
 </div>
 
 <script>
-// Preview de arquivos
-document.getElementById('attachments').addEventListener('change', function(e) {
-    const files = e.target.files;
-    if (files.length > 0) {
-        console.log(`${files.length} arquivo(s) selecionado(s)`);
-    }
-});
+// Preview de arquivos e feedback de sucesso
+const attachmentsInput = document.getElementById('attachments');
+const successMessagesContainer = document.getElementById('attachment-success-messages');
+
+if (attachmentsInput && successMessagesContainer) {
+    attachmentsInput.addEventListener('change', function(e) {
+        const files = e.target.files;
+        successMessagesContainer.innerHTML = ''; // Limpar mensagens anteriores
+        
+        if (files && files.length > 0) {
+            Array.from(files).forEach(function(file) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'text-sm text-green-600 font-medium';
+                messageDiv.textContent = 'Arquivo ' + file.name + ' anexado com sucesso';
+                successMessagesContainer.appendChild(messageDiv);
+            });
+        }
+    });
+}
 
 // Drag and drop
 const dropZone = document.querySelector('.border-dashed');
@@ -348,6 +361,8 @@ dropZone.addEventListener('drop', function(e) {
 });
 </script>
 @endsection
+
+
 
 
 

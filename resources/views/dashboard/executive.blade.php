@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Executivo - Sistema de Chamados</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.vite-assets')
 </head>
 <body class="bg-gray-50">
     <div class="min-h-screen">
@@ -15,7 +15,7 @@
                 <div class="flex justify-between items-center py-6">
                     <div>
                         <h1 class="text-3xl font-bold text-gray-900">Dashboard Executivo</h1>
-                        <p class="mt-1 text-sm text-gray-500">Visão geral do sistema baseada em SLA de 7 dias</p>
+                        <p class="mt-1 text-sm text-gray-500">VisÃ£o geral do sistema baseada em SLA de 7 dias</p>
                     </div>
                     <div class="flex items-center space-x-4">
                         <span class="text-sm text-gray-500">{{ now()->format('d/m/Y H:i') }}</span>
@@ -28,7 +28,7 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <!-- Métricas Principais -->
+            <!-- MÃ©tricas Principais -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <div class="bg-white rounded-lg shadow p-6">
                     <div class="flex items-center">
@@ -42,7 +42,7 @@
                         <div class="ml-4">
                             <p class="text-sm font-medium text-gray-500">Total de Chamados</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $metrics['total_tickets'] }}</p>
-                            <p class="text-xs text-gray-500">Últimos 30 dias</p>
+                            <p class="text-xs text-gray-500">Ãšltimos 30 dias</p>
                         </div>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
                         <div class="ml-4">
                             <p class="text-sm font-medium text-gray-500">SLA Compliance</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $metrics['sla_compliance'] }}%</p>
-                            <p class="text-xs text-gray-500">Base: 7 dias úteis</p>
+                            <p class="text-xs text-gray-500">Base: 7 dias Ãºteis</p>
                         </div>
                     </div>
                 </div>
@@ -74,9 +74,9 @@
                             </div>
                         </div>
                         <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-500">Tempo Médio</p>
+                            <p class="text-sm font-medium text-gray-500">Tempo MÃ©dio</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $metrics['avg_resolution_time'] }}h</p>
-                            <p class="text-xs text-gray-500">Resolução</p>
+                            <p class="text-xs text-gray-500">ResoluÃ§Ã£o</p>
                         </div>
                     </div>
                 </div>
@@ -91,44 +91,44 @@
                             </div>
                         </div>
                         <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-500">Satisfação</p>
+                            <p class="text-sm font-medium text-gray-500">SatisfaÃ§Ã£o</p>
                             <p class="text-2xl font-semibold text-gray-900">{{ $metrics['avg_satisfaction'] }}/5</p>
-                            <p class="text-xs text-gray-500">Média geral</p>
+                            <p class="text-xs text-gray-500">MÃ©dia geral</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Gráficos -->
+            <!-- GrÃ¡ficos -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                <!-- Tendência de Chamados -->
+                <!-- TendÃªncia de Chamados -->
                 <div class="bg-white rounded-lg shadow p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Tendência de Chamados (30 dias)</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">TendÃªncia de Chamados (30 dias)</h3>
                     <canvas id="ticketTrendChart" width="400" height="200"></canvas>
                 </div>
 
-                <!-- Distribuição por Área -->
+                <!-- DistribuiÃ§Ã£o por Ãrea -->
                 <div class="bg-white rounded-lg shadow p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Distribuição por Área</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">DistribuiÃ§Ã£o por Ãrea</h3>
                     <canvas id="areaDistributionChart" width="400" height="200"></canvas>
                 </div>
             </div>
 
-            <!-- Performance por Área -->
+            <!-- Performance por Ãrea -->
             <div class="bg-white rounded-lg shadow mb-8">
                 <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900">Performance por Área</h3>
+                    <h3 class="text-lg font-semibold text-gray-900">Performance por Ãrea</h3>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Área</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ãrea</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Resolvidos</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taxa Resolução</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taxa ResoluÃ§Ã£o</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SLA Compliance</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tempo Médio</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tempo MÃ©dio</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -178,17 +178,17 @@
                                     </div>
                                     <div>
                                         <p class="text-sm font-medium text-gray-900">#{{ $alert['ticket_id'] }} - {{ $alert['title'] }}</p>
-                                        <p class="text-sm text-gray-500">{{ $alert['area'] }} • {{ $alert['assignee'] }}</p>
+                                        <p class="text-sm text-gray-500">{{ $alert['area'] }} â€¢ {{ $alert['assignee'] }}</p>
                                     </div>
                                 </div>
                                 <div class="text-right">
                                     @if($alert['is_overdue'])
                                         <p class="text-sm font-medium text-red-600">
-                                            Vencido há {{ $alert['days_overdue'] ?? 0 }} {{ ($alert['days_overdue'] ?? 0) === 1 ? 'dia' : 'dias' }}
+                                            Vencido hÃ¡ {{ $alert['days_overdue'] ?? 0 }} {{ ($alert['days_overdue'] ?? 0) === 1 ? 'dia' : 'dias' }}
                                         </p>
                                     @else
                                         <p class="text-sm font-medium text-yellow-600">
-                                            PRÓXIMO
+                                            PRÃ“XIMO
                                         </p>
                                         <p class="text-xs text-gray-500">{{ $alert['time_remaining'] }}</p>
                                     @endif
@@ -217,10 +217,10 @@
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuário</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">UsuÃ¡rio</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chamados Resolvidos</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SLA Compliance</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tempo Médio</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tempo MÃ©dio</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -228,11 +228,11 @@
                             <tr>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                     @if($index === 0)
-                                        <span class="text-yellow-500">🥇</span>
+                                        <span class="text-yellow-500">ðŸ¥‡</span>
                                     @elseif($index === 1)
-                                        <span class="text-gray-400">🥈</span>
+                                        <span class="text-gray-400">ðŸ¥ˆ</span>
                                     @elseif($index === 2)
-                                        <span class="text-orange-600">🥉</span>
+                                        <span class="text-orange-600">ðŸ¥‰</span>
                                     @else
                                         {{ $index + 1 }}
                                     @endif
@@ -257,7 +257,7 @@
     </div>
 
     <script>
-        // Gráfico de Tendência de Chamados
+        // GrÃ¡fico de TendÃªncia de Chamados
         const ticketTrendCtx = document.getElementById('ticketTrendChart').getContext('2d');
         new Chart(ticketTrendCtx, {
             type: 'line',
@@ -281,7 +281,7 @@
             }
         });
 
-        // Gráfico de Distribuição por Área
+        // GrÃ¡fico de DistribuiÃ§Ã£o por Ãrea
         const areaDistributionCtx = document.getElementById('areaDistributionChart').getContext('2d');
         new Chart(areaDistributionCtx, {
             type: 'doughnut',
@@ -311,9 +311,9 @@
             }
         });
     </script>
+    @include('partials.dev-auto-refresh')
 </body>
 </html>
-
 
 
 

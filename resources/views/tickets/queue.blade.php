@@ -11,40 +11,40 @@
     $statusOptions = [
         App\Models\Ticket::STATUS_OPEN => 'Aberto',
         App\Models\Ticket::STATUS_IN_PROGRESS => 'Em andamento',
-        App\Models\Ticket::STATUS_WAITING_USER => 'Aguardando usuário',
+        App\Models\Ticket::STATUS_WAITING_USER => 'Aguardando usuÃ¡rio',
         App\Models\Ticket::STATUS_FINALIZED => 'Finalizado',
     ];
     
     // Mapear Area do banco para perfil da interface (RequestArea)
-    function getRequestAreaName($areaName) {
+    $getRequestAreaName = static function ($areaName) {
         $areaMapping = [
             'Financeiro' => 'Financeiro',
             'TI' => 'TI',
             'Compras' => 'Compras',
-            'RH' => 'Gente e Gestão',
-            'Produto' => 'Pré Impressão',
-            'Logística' => 'RR - Registro de Reclamações',
+            'RH' => 'Gente e GestÃ£o',
+            'Produto' => 'PrÃ© ImpressÃ£o',
+            'LogÃ­stica' => 'RR - Registro de ReclamaÃ§Ãµes',
         ];
         
         if ($areaName && isset($areaMapping[$areaName])) {
             return $areaMapping[$areaName];
         }
         
-        // Para outras áreas, tenta encontrar correspondência parcial
+        // Para outras Ã¡reas, tenta encontrar correspondÃªncia parcial
         if ($areaName) {
-            if (stripos($areaName, 'RH') !== false || stripos($areaName, 'Gente') !== false || stripos($areaName, 'Gestão') !== false) {
-                return 'Gente e Gestão';
+            if (stripos($areaName, 'RH') !== false || stripos($areaName, 'Gente') !== false || stripos($areaName, 'GestÃ£o') !== false) {
+                return 'Gente e GestÃ£o';
             }
-            if (stripos($areaName, 'Produto') !== false || stripos($areaName, 'Pré') !== false || stripos($areaName, 'Impressão') !== false) {
-                return 'Pré Impressão';
+            if (stripos($areaName, 'Produto') !== false || stripos($areaName, 'PrÃ©') !== false || stripos($areaName, 'ImpressÃ£o') !== false) {
+                return 'PrÃ© ImpressÃ£o';
             }
-            if (stripos($areaName, 'Logística') !== false || stripos($areaName, 'Reclamação') !== false || stripos($areaName, 'RR') !== false) {
-                return 'RR - Registro de Reclamações';
+            if (stripos($areaName, 'LogÃ­stica') !== false || stripos($areaName, 'ReclamaÃ§Ã£o') !== false || stripos($areaName, 'RR') !== false) {
+                return 'RR - Registro de ReclamaÃ§Ãµes';
             }
         }
         
         return 'Geral';
-    }
+    };
 @endphp
 
 <div class="py-12">
@@ -80,11 +80,11 @@
                             <select id="request_type" name="request_type" class="form-select w-full">
                                 <option value="">Todos</option>
                                 <option value="geral" @selected($filters['request_type'] === 'geral')>Geral</option>
-                                <option value="reembolso" @selected($filters['request_type'] === 'reembolso')>Solicitação de Reembolso</option>
+                                <option value="reembolso" @selected($filters['request_type'] === 'reembolso')>SolicitaÃ§Ã£o de Reembolso</option>
                                 <option value="adiantamento" @selected($filters['request_type'] === 'adiantamento')>Adiantamento a Fornecedores</option>
                                 <option value="pagamento_geral" @selected($filters['request_type'] === 'pagamento_geral')>Pagamento Geral</option>
-                                <option value="devolucao_clientes" @selected($filters['request_type'] === 'devolucao_clientes')>Devolução de Clientes</option>
-                                <option value="pagamento_importacoes" @selected($filters['request_type'] === 'pagamento_importacoes')>Pagamento de Importações</option>
+                                <option value="devolucao_clientes" @selected($filters['request_type'] === 'devolucao_clientes')>DevoluÃ§Ã£o de Clientes</option>
+                                <option value="pagamento_importacoes" @selected($filters['request_type'] === 'pagamento_importacoes')>Pagamento de ImportaÃ§Ãµes</option>
                                 <option value="rh" @selected($filters['request_type'] === 'rh')>RH</option>
                                 <option value="contabilidade" @selected($filters['request_type'] === 'contabilidade')>Contabilidade</option>
                             </select>
@@ -104,15 +104,13 @@
 
                         <div class="flex flex-wrap items-center gap-4">
                             <div class="flex items-center gap-2">
-                                <input id="only_unassigned" name="only_unassigned" type="checkbox" value="1" class="rounded border-gray-300 text-primary-600 shadow-sm focus:ring-primary-200" @checked($filters['only_unassigned'])>
-                                <label for="only_unassigned" class="text-sm text-gray-700">Somente não atribuídos</label>
-                            </div>
-
-                            <div class="flex items-center gap-2">
                                 <input id="assigned_to_me" name="assigned_to_me" type="checkbox" value="1" class="rounded border-gray-300 text-primary-600 shadow-sm focus:ring-primary-200" @checked($filters['assigned_to_me'])>
-                                <label for="assigned_to_me" class="text-sm text-gray-700">Atribuídos a mim</label>
+                                <label for="assigned_to_me" class="text-sm text-gray-700">AtribuÃ­dos a mim</label>
                             </div>
                         </div>
+                        <p class="text-xs text-gray-500 mt-2">
+                            <strong>Nota:</strong> Por padrÃ£o, sÃ£o exibidos apenas chamados nÃ£o atribuÃ­dos. Marque "AtribuÃ­dos a mim" para ver seus chamados.
+                        </p>
 
                         <div class="flex gap-2 w-full sm:w-auto sm:ml-auto">
                             <button type="submit" class="btn btn-primary">Aplicar</button>
@@ -139,15 +137,15 @@
                     </colgroup>
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Código</th>
+                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">CÃ³digo</th>
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
-                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Área</th>
-                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
+                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ãrea</th>
+                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">TÃ­tulo</th>
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Solicitante</th>
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Criado</th>
                             <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Atribuído</th>
-                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">AtribuÃ­do</th>
+                            <th class="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">AÃ§Ãµes</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -164,9 +162,9 @@
                                     @elseif($ticket->request_type === 'pagamento_geral')
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pagamento</span>
                                     @elseif($ticket->request_type === 'devolucao_clientes')
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Devolução</span>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">DevoluÃ§Ã£o</span>
                                     @elseif($ticket->request_type === 'pagamento_importacoes')
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Importação</span>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ImportaÃ§Ã£o</span>
                                     @elseif($ticket->request_type === 'rh')
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">RH</span>
                                     @elseif($ticket->request_type === 'contabilidade')
@@ -178,15 +176,15 @@
                                 <td class="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">
                                     @php
                                         $areaName = $ticket->area?->name ?? '';
-                                        $requestAreaName = getRequestAreaName($areaName);
+                                        $requestAreaName = $getRequestAreaName($areaName);
                                     @endphp
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
                                         @if($requestAreaName === 'Financeiro') bg-green-100 text-green-800
                                         @elseif($requestAreaName === 'TI') bg-blue-100 text-blue-800
                                         @elseif($requestAreaName === 'Compras') bg-orange-100 text-orange-800
-                                        @elseif($requestAreaName === 'Gente e Gestão') bg-purple-100 text-purple-800
-                                        @elseif($requestAreaName === 'Pré Impressão') bg-red-100 text-red-800
-                                        @elseif($requestAreaName === 'RR - Registro de Reclamações') bg-orange-100 text-orange-800
+                                        @elseif($requestAreaName === 'Gente e GestÃ£o') bg-purple-100 text-purple-800
+                                        @elseif($requestAreaName === 'PrÃ© ImpressÃ£o') bg-red-100 text-red-800
+                                        @elseif($requestAreaName === 'RR - Registro de ReclamaÃ§Ãµes') bg-orange-100 text-orange-800
                                         @else bg-gray-100 text-gray-800
                                         @endif">
                                         {{ $requestAreaName }}
@@ -206,7 +204,7 @@
                                         $user = auth()->user();
                                         $alreadyAssignedToOther = $ticket->assignee_id && $ticket->assignee_id !== ($user->id ?? null);
                                         $assignDisabled = $alreadyAssignedToOther || $ticket->status === \App\Models\Ticket::STATUS_FINALIZED;
-                                        $assignMessage = $alreadyAssignedToOther ? 'Chamado já atribuído a outro atendente.' : null;
+                                        $assignMessage = $alreadyAssignedToOther ? 'Chamado jÃ¡ atribuÃ­do a outro atendente.' : null;
                                     @endphp
 
                                     @if($assignDisabled)

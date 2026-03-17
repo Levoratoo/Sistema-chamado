@@ -17,10 +17,20 @@ class DatabaseSeeder extends Seeder
             AreaSeeder::class,
             CategorySeeder::class,
             SlaSeeder::class,
+            RequestAreaSeeder::class,
+            RequestTypeSeeder::class,
+            SlaRequestTypeSeeder::class,
             UserSeeder::class,
         ]);
     }
 }
+
+
+
+
+
+
+
 
 
 

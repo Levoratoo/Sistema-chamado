@@ -591,3 +591,10 @@ Log::channel('tickets')->info('Ticket created', [
 
 
 
+
+
+
+
+
+
+

@@ -82,18 +82,18 @@ class TicketThreeDSiteController extends Controller
                 }, $request->input('solicitacao_pre', []));
             }
 
-            $fullDescription = "Título: " . Sanitizer::sanitize($request->input('titulo')) . "\n\n";
+            $fullDescription = "<strong>Título:</strong> " . Sanitizer::sanitize($request->input('titulo')) . "\n\n";
             if (!empty($solicitacoesPre)) {
-                $fullDescription .= "Solicitação Pré: " . implode(', ', $solicitacoesPre) . "\n\n";
+                $fullDescription .= "<strong>Solicitação Pré:</strong> " . implode(', ', $solicitacoesPre) . "\n\n";
             }
-            $fullDescription .= "Produto: " . Sanitizer::sanitize($request->input('produto')) . "\n\n";
-            if ($request->input('calculo_opcao')) $fullDescription .= "Cálculo / Opção: " . Sanitizer::sanitize($request->input('calculo_opcao')) . "\n\n";
-            if ($request->input('furo_fita')) $fullDescription .= "Furo de Fita: " . Sanitizer::sanitize($request->input('furo_fita')) . "\n\n";
-            if ($request->input('cor_alca')) $fullDescription .= "Cor da Alça: " . Sanitizer::sanitize($request->input('cor_alca')) . "\n\n";
-            if ($request->input('cores')) $fullDescription .= "Cores: " . Sanitizer::sanitize($request->input('cores')) . "\n\n";
-            if ($request->input('embalagem_transporte')) $fullDescription .= "Embalagem para Transporte: " . Sanitizer::sanitize($request->input('embalagem_transporte')) . "\n\n";
-            if ($request->input('data_prevista')) $fullDescription .= "Data Prevista: " . \Carbon\Carbon::parse($request->input('data_prevista'))->format('d/m/Y') . "\n\n";
-            if ($request->input('observacao')) $fullDescription .= "Observação: " . Sanitizer::sanitize($request->input('observacao')) . "\n";
+            $fullDescription .= "<strong>Produto:</strong> " . Sanitizer::sanitize($request->input('produto')) . "\n\n";
+            if ($request->input('calculo_opcao')) $fullDescription .= "<strong>Cálculo / Opção:</strong> " . Sanitizer::sanitize($request->input('calculo_opcao')) . "\n\n";
+            if ($request->input('furo_fita')) $fullDescription .= "<strong>Furo de Fita:</strong> " . Sanitizer::sanitize($request->input('furo_fita')) . "\n\n";
+            if ($request->input('cor_alca')) $fullDescription .= "<strong>Cor da Alça:</strong> " . Sanitizer::sanitize($request->input('cor_alca')) . "\n\n";
+            if ($request->input('cores')) $fullDescription .= "<strong>Cores:</strong> " . Sanitizer::sanitize($request->input('cores')) . "\n\n";
+            if ($request->input('embalagem_transporte')) $fullDescription .= "<strong>Embalagem para Transporte:</strong> " . Sanitizer::sanitize($request->input('embalagem_transporte')) . "\n\n";
+            if ($request->input('data_prevista')) $fullDescription .= "<strong>Data Prevista:</strong> " . \Carbon\Carbon::parse($request->input('data_prevista'))->format('d/m/Y') . "\n\n";
+            if ($request->input('observacao')) $fullDescription .= "<strong>Observação:</strong> " . Sanitizer::sanitize($request->input('observacao')) . "\n";
 
             $ticket = Ticket::create([
                 'code' => $this->generateCode(),
@@ -134,6 +134,8 @@ class TicketThreeDSiteController extends Controller
         return 'TK' . str_pad(Ticket::count() + 1, 6, '0', STR_PAD_LEFT);
     }
 }
+
+
 
 
 

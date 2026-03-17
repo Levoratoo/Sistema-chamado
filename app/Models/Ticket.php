@@ -41,6 +41,8 @@ class Ticket extends Model
         'resolution_by',
         'closed_at',
         'request_type',
+        'sistema',
+        'impacto',
         'company',
         'cost_center',
         'approver_id',

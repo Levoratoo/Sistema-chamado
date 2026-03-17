@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev:vite": "vite",
+        "dev": "powershell -NoProfile -Command \"$phpExe = (Get-Command php -ErrorAction SilentlyContinue).Source; if (-not $phpExe) { $fallback = 'C:\\\\tools\\\\php\\\\php.exe'; if (Test-Path $fallback) { $phpExe = $fallback } }; if (-not $phpExe) { $wingetFallback = Join-Path $env:LOCALAPPDATA 'Microsoft\\\\WinGet\\\\Packages\\\\PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe\\\\php.exe'; if (Test-Path $wingetFallback) { $phpExe = $wingetFallback } }; if (-not $phpExe) { Write-Host 'PHP nao encontrado no PATH. Instale o PHP ou ajuste o PATH para iniciar o Laravel.' -ForegroundColor Yellow; npm run dev:vite; exit 0 }; Start-Process -FilePath $phpExe -ArgumentList '-S','0.0.0.0:3009','-t','public','server.php'; npm run dev:vite\""
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.7",
@@ -20,6 +21,13 @@
         "chart.js": "^4.5.1"
     }
 }
+
+
+
+
+
+
+
 
 
 

@@ -59,19 +59,19 @@ class TicketImpressaoController extends Controller
 
             $slaData = $slaService->calculateSlaForTicket('impressao', 'medium', $category->id);
 
-            $fullDescription = "Título: " . Sanitizer::sanitize($request->input('titulo')) . "\n\n";
-            $fullDescription .= "Tipo de Impressão: " . Sanitizer::sanitize($request->input('tipo_impressao')) . "\n\n";
+            $fullDescription = "<strong>Título:</strong> " . Sanitizer::sanitize($request->input('titulo')) . "\n\n";
+            $fullDescription .= "<strong>Tipo de Impressão:</strong> " . Sanitizer::sanitize($request->input('tipo_impressao')) . "\n\n";
             if ($request->input('impressao_customizada')) {
-                $fullDescription .= "Impressão Customizada: " . Sanitizer::sanitize($request->input('impressao_customizada')) . "\n\n";
+                $fullDescription .= "<strong>Impressão Customizada:</strong> " . Sanitizer::sanitize($request->input('impressao_customizada')) . "\n\n";
             }
             if ($request->input('quantidade')) {
-                $fullDescription .= "Quantidade de Impressões: " . (int) $request->input('quantidade') . "\n\n";
+                $fullDescription .= "<strong>Quantidade de Impressões:</strong> " . (int) $request->input('quantidade') . "\n\n";
             }
             if ($request->input('data_prevista')) {
-                $fullDescription .= "Data Prevista: " . \Carbon\Carbon::parse($request->input('data_prevista'))->format('d/m/Y') . "\n\n";
+                $fullDescription .= "<strong>Data Prevista:</strong> " . \Carbon\Carbon::parse($request->input('data_prevista'))->format('d/m/Y') . "\n\n";
             }
             if ($request->input('observacao')) {
-                $fullDescription .= "Observação: " . Sanitizer::sanitize($request->input('observacao')) . "\n";
+                $fullDescription .= "<strong>Observação:</strong> " . Sanitizer::sanitize($request->input('observacao')) . "\n";
             }
 
             $ticket = Ticket::create([
@@ -113,6 +113,8 @@ class TicketImpressaoController extends Controller
         return 'TK' . str_pad(Ticket::count() + 1, 6, '0', STR_PAD_LEFT);
     }
 }
+
+
 
 
 

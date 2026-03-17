@@ -74,15 +74,15 @@ class TicketDisciplinaryController extends Controller
             ];
             $tipoMedidaNome = $tiposMedida[$tipoMedidaSlug] ?? $tipoMedidaSlug;
 
-            // Montar descrição completa
-            $fullDescription = "Justificativa: " . Sanitizer::sanitizeWithFormatting($request->input('justificativa') ?? '') . "\n\n";
-            $fullDescription .= "Empresa: " . Sanitizer::sanitize($request->input('empresa')) . "\n";
-            $fullDescription .= "Gestor: " . Sanitizer::sanitize($request->input('gestor')) . "\n";
-            $fullDescription .= "Nome do Colaborador: " . Sanitizer::sanitize($request->input('nome_colaborador')) . "\n";
-            $fullDescription .= "Tipo da Medida Disciplinar: " . $tipoMedidaNome . "\n";
+            // Montar descrição completa com rótulos em negrito
+            $fullDescription = "<strong>Justificativa:</strong> " . Sanitizer::sanitizeWithFormatting($request->input('justificativa') ?? '') . "\n\n";
+            $fullDescription .= "<strong>Empresa:</strong> " . Sanitizer::sanitize($request->input('empresa')) . "\n";
+            $fullDescription .= "<strong>Gestor:</strong> " . Sanitizer::sanitize($request->input('gestor')) . "\n";
+            $fullDescription .= "<strong>Nome do Colaborador:</strong> " . Sanitizer::sanitize($request->input('nome_colaborador')) . "\n";
+            $fullDescription .= "<strong>Tipo da Medida Disciplinar:</strong> " . $tipoMedidaNome . "\n";
             
             if ($request->input('data_aplicacao')) {
-                $fullDescription .= "Data da Aplicação: " . \Carbon\Carbon::parse($request->input('data_aplicacao'))->format('d/m/Y') . "\n";
+                $fullDescription .= "<strong>Data da Aplicação:</strong> " . \Carbon\Carbon::parse($request->input('data_aplicacao'))->format('d/m/Y') . "\n";
             }
 
             $ticket = Ticket::create([

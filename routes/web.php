@@ -16,43 +16,59 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/login', function () {
-    if (auth()->check()) {
-        return redirect()->route('dashboard');
-    }
+Route::get('/login', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [App\Http\Controllers\Auth\LoginController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-    return view('auth.login');
-})->name('login');
+if (app()->isLocal()) {
+    Route::get('/__dev/reload-token', function () {
+        $watchPaths = [
+            app_path(),
+            resource_path('views'),
+            resource_path('css'),
+            resource_path('js'),
+            base_path('routes'),
+            base_path('config'),
+        ];
 
-Route::post('/login', function (Request $request) {
-    $credentials = $request->validate([
-        'login' => ['required', 'string'],
-        'password' => ['required'],
-    ]);
+        $latestModifiedAt = 0;
+        $allowedExtensions = ['php', 'js', 'css', 'ts', 'tsx', 'vue'];
 
-    $login = strtolower(trim($credentials['login']));
+        foreach ($watchPaths as $watchPath) {
+            if (!is_dir($watchPath)) {
+                continue;
+            }
 
-    if (Auth::attempt(['login' => $login, 'password' => $credentials['password']], $request->boolean('remember'))) {
-        $request->session()->regenerate();
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($watchPath, \FilesystemIterator::SKIP_DOTS)
+            );
 
-        // Evitar redirecionar para endpoints internos (ex.: /api/*) capturados como "intended"
-        // e garantir que o usuário caia na home após login.
-        return redirect()->route('home');
-    }
+            foreach ($iterator as $file) {
+                if (!$file->isFile()) {
+                    continue;
+                }
 
-    return back()->withErrors([
-        'login' => 'Credenciais invalidas.',
-    ])->onlyInput('login');
-})->middleware('throttle:5,1'); // Rate limiting simples temporário
+                $filename = $file->getFilename();
+                $isBlade = str_ends_with($filename, '.blade.php');
+                $extension = strtolower($file->getExtension());
 
-Route::post('/logout', function (Request $request) {
-    Auth::guard()->logout();
+                if (!$isBlade && !in_array($extension, $allowedExtensions, true)) {
+                    continue;
+                }
 
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+                $mtime = $file->getMTime();
 
-    return redirect()->route('login');
-})->middleware('auth')->name('logout');
+                if ($mtime > $latestModifiedAt) {
+                    $latestModifiedAt = $mtime;
+                }
+            }
+        }
+
+        return response()->json([
+            'token' => $latestModifiedAt,
+        ]);
+    })->name('dev.reload-token');
+}
 // Redirecionar para dashboard se logado, senão para login
 Route::get('/', function () {
     if (auth()->check()) {
@@ -267,7 +283,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Admin routes (apenas para gestores e admins)
-Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin,gestor'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
 
         return view('admin.index');

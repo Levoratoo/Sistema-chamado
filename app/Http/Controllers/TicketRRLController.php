@@ -65,16 +65,27 @@ class TicketRRLController extends Controller
         $user = $request->user();
 
         $ticket = DB::transaction(function () use ($request, $user, $slaService, $notificationService) {
-            // Buscar área de Logística ou RR
-            $area = Area::where('name', 'LIKE', '%Logística%')
-                ->orWhere('name', 'LIKE', '%RR%')
-                ->orWhere('name', 'LIKE', '%Reclamação%')
-                ->first();
+            // Buscar área Logística - tentar exato primeiro, depois LIKE, depois criar se não existir
+            $area = Area::where('name', 'Logística')->first();
+            
             if (!$area) {
-                $area = Area::where('slug', 'registro-reclamacoes')->first();
+                $area = Area::where('name', 'LIKE', '%Logística%')->first();
             }
+            
             if (!$area) {
-                $area = Area::first(); // Fallback
+                $area = Area::where('name', 'LIKE', '%RR%')->first();
+            }
+            
+            if (!$area) {
+                $area = Area::where('name', 'LIKE', '%Reclamação%')->first();
+            }
+            
+            if (!$area) {
+                // Criar área Logística se não existir
+                $area = Area::firstOrCreate(
+                    ['name' => 'Logística'],
+                    ['active' => true]
+                );
             }
 
             // Buscar categoria padrão
@@ -107,24 +118,24 @@ class TicketRRLController extends Controller
             // Converter prioridade
             $prioridadeNome = $priority === 'critica' ? 'Crítica (24hs)' : 'Planejado (48hs)';
 
-            // Montar descrição completa
-            $fullDescription = "Resumo: " . Sanitizer::sanitize($request->input('resumo')) . "\n\n";
-            $fullDescription .= "Ocorrência: " . $ocorrenciaNome . "\n\n";
-            $fullDescription .= "Produto: " . Sanitizer::sanitizeWithFormatting($request->input('produto') ?? '') . "\n\n";
-            $fullDescription .= "Nome do Cliente: " . Sanitizer::sanitize($request->input('nome_cliente')) . "\n";
-            $fullDescription .= "Código do Cliente: " . Sanitizer::sanitize($request->input('codigo_cliente')) . "\n";
+            // Montar descrição completa com rótulos em negrito
+            $fullDescription = "<strong>Resumo:</strong> " . Sanitizer::sanitize($request->input('resumo')) . "\n\n";
+            $fullDescription .= "<strong>Ocorrência:</strong> " . $ocorrenciaNome . "\n\n";
+            $fullDescription .= "<strong>Produto:</strong> " . Sanitizer::sanitizeWithFormatting($request->input('produto') ?? '') . "\n\n";
+            $fullDescription .= "<strong>Nome do Cliente:</strong> " . Sanitizer::sanitize($request->input('nome_cliente')) . "\n";
+            $fullDescription .= "<strong>Código do Cliente:</strong> " . Sanitizer::sanitize($request->input('codigo_cliente')) . "\n";
             
             if ($request->input('contato')) {
-                $fullDescription .= "Contato: " . Sanitizer::sanitize($request->input('contato')) . "\n";
+                $fullDescription .= "<strong>Contato:</strong> " . Sanitizer::sanitize($request->input('contato')) . "\n";
             }
             if ($request->input('telefone')) {
-                $fullDescription .= "Telefone: " . Sanitizer::sanitize($request->input('telefone')) . "\n";
+                $fullDescription .= "<strong>Telefone:</strong> " . Sanitizer::sanitize($request->input('telefone')) . "\n";
             }
             if ($request->input('nota_fiscal_remessa')) {
-                $fullDescription .= "Nota Fiscal - Remessa: " . Sanitizer::sanitize($request->input('nota_fiscal_remessa')) . "\n";
+                $fullDescription .= "<strong>Nota Fiscal - Remessa:</strong> " . Sanitizer::sanitize($request->input('nota_fiscal_remessa')) . "\n";
             }
             if ($request->input('nota_fiscal_fatura')) {
-                $fullDescription .= "Nota Fiscal - Fatura: " . Sanitizer::sanitize($request->input('nota_fiscal_fatura')) . "\n";
+                $fullDescription .= "<strong>Nota Fiscal - Fatura:</strong> " . Sanitizer::sanitize($request->input('nota_fiscal_fatura')) . "\n";
             }
             
             if ($request->has('tipo_reclamacao') && is_array($request->input('tipo_reclamacao'))) {
@@ -136,25 +147,25 @@ class TicketRRLController extends Controller
                     ];
                     return $tiposMap[$tipo] ?? ucfirst($tipo);
                 }, $request->input('tipo_reclamacao')));
-                $fullDescription .= "Tipo de Reclamação: " . $tipos . "\n";
+                $fullDescription .= "<strong>Tipo de Reclamação:</strong> " . $tipos . "\n";
             }
             
-            $fullDescription .= "\nDescrição: " . Sanitizer::sanitizeWithFormatting($request->input('descricao') ?? '') . "\n";
+            $fullDescription .= "\n<strong>Descrição:</strong> " . Sanitizer::sanitizeWithFormatting($request->input('descricao') ?? '') . "\n";
             
             if ($request->input('acao_imediata_financeiro')) {
-                $fullDescription .= "\nAção Imediata - Financeiro:\n" . Sanitizer::sanitizeWithFormatting($request->input('acao_imediata_financeiro') ?? '') . "\n";
+                $fullDescription .= "\n<strong>Ação Imediata - Financeiro:</strong>\n" . Sanitizer::sanitizeWithFormatting($request->input('acao_imediata_financeiro') ?? '') . "\n";
             }
             if ($request->input('acao_imediata_logistica')) {
-                $fullDescription .= "\nAção Imediata - Logística:\n" . Sanitizer::sanitizeWithFormatting($request->input('acao_imediata_logistica') ?? '') . "\n";
+                $fullDescription .= "\n<strong>Ação Imediata - Logística:</strong>\n" . Sanitizer::sanitizeWithFormatting($request->input('acao_imediata_logistica') ?? '') . "\n";
             }
             if ($request->input('transportadora')) {
-                $fullDescription .= "\nTransportadora: " . Sanitizer::sanitize($request->input('transportadora')) . "\n";
+                $fullDescription .= "\n<strong>Transportadora:</strong> " . Sanitizer::sanitize($request->input('transportadora')) . "\n";
             }
             
-            $fullDescription .= "\nPrioridade: " . $prioridadeNome . "\n";
+            $fullDescription .= "\n<strong>Prioridade:</strong> " . $prioridadeNome . "\n";
             
             if ($request->input('data_ficar_pronto')) {
-                $fullDescription .= "Data para Ficar Pronto: " . \Carbon\Carbon::parse($request->input('data_ficar_pronto'))->format('d/m/Y') . "\n";
+                $fullDescription .= "<strong>Data para Ficar Pronto:</strong> " . \Carbon\Carbon::parse($request->input('data_ficar_pronto'))->format('d/m/Y') . "\n";
             }
 
 

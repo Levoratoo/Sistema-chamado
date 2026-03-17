@@ -36,15 +36,27 @@ class TicketRRIController extends Controller
         $user = $request->user();
 
         $ticket = DB::transaction(function () use ($request, $user, $slaService, $notificationService) {
-            // Buscar área de RR ou Reclamações
-            $area = Area::where('name', 'LIKE', '%RR%')
-                ->orWhere('name', 'LIKE', '%Reclamação%')
-                ->first();
+            // Buscar área Logística - tentar exato primeiro, depois LIKE, depois criar se não existir
+            $area = Area::where('name', 'Logística')->first();
+            
             if (!$area) {
-                $area = Area::where('slug', 'registro-reclamacoes')->first();
+                $area = Area::where('name', 'LIKE', '%Logística%')->first();
             }
+            
             if (!$area) {
-                $area = Area::first(); // Fallback
+                $area = Area::where('name', 'LIKE', '%RR%')->first();
+            }
+            
+            if (!$area) {
+                $area = Area::where('name', 'LIKE', '%Reclamação%')->first();
+            }
+            
+            if (!$area) {
+                // Criar área Logística se não existir
+                $area = Area::firstOrCreate(
+                    ['name' => 'Logística'],
+                    ['active' => true]
+                );
             }
 
             // Buscar categoria padrão
@@ -65,9 +77,9 @@ class TicketRRIController extends Controller
             // Converter prioridade
             $prioridadeNome = $priority === 'critica' ? 'Crítica (24hs)' : 'Planejado (48hs)';
 
-            // Montar descrição completa
-            $fullDescription = "Resumo: " . Sanitizer::sanitize($request->input('resumo')) . "\n\n";
-            $fullDescription .= "Prioridade: " . $prioridadeNome . "\n";
+            // Montar descrição completa com rótulos em negrito
+            $fullDescription = "<strong>Resumo:</strong> " . Sanitizer::sanitize($request->input('resumo')) . "\n\n";
+            $fullDescription .= "<strong>Prioridade:</strong> " . $prioridadeNome . "\n";
 
             $ticket = Ticket::create([
                 'code' => $this->generateCode(),

@@ -85,8 +85,9 @@ class SlaCalculationService
     public function checkSlaCompliance(Ticket $ticket): array
     {
         $now = now();
+        $nearDueThreshold = $now->copy()->addHours(2);
         $isOverdue = $ticket->due_at && $ticket->due_at->isBefore($now);
-        $isNearDue = $ticket->due_at && $ticket->due_at->isBefore($now->addHours(2));
+        $isNearDue = !$isOverdue && $ticket->due_at && $ticket->due_at->isBefore($nearDueThreshold);
         
         // Verificar primeira resposta
         $firstResponseOnTime = true;
@@ -102,7 +103,7 @@ class SlaCalculationService
             'first_response_on_time' => $firstResponseOnTime,
             'sla_status' => $isOverdue ? 'overdue' : ($isNearDue ? 'warning' : 'on_time'),
             'time_remaining' => $ticket->due_at ? $ticket->due_at->diffForHumans($now) : null,
-            'overdue_hours' => $isOverdue && $ticket->due_at ? $now->diffInHours($ticket->due_at) : 0,
+            'overdue_hours' => $isOverdue && $ticket->due_at ? $ticket->due_at->diffInHours($now, true) : 0,
         ];
     }
 
@@ -177,6 +178,13 @@ class SlaCalculationService
         return $slas;
     }
 }
+
+
+
+
+
+
+
 
 
 

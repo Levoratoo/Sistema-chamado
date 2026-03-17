@@ -187,6 +187,7 @@
                     <p class="mt-1 text-xs text-gray-500">
                         RH enviará o documento para aplicar a medida disciplinar.
                     </p>
+                    <div id="attachment-success-messages" class="mt-2 space-y-1"></div>
                     @error('attachments')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
@@ -210,6 +211,26 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Feedback de anexo de arquivos
+    const attachmentsInput = document.getElementById('attachments');
+    const successMessagesContainer = document.getElementById('attachment-success-messages');
+    
+    if (attachmentsInput && successMessagesContainer) {
+        attachmentsInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            successMessagesContainer.innerHTML = ''; // Limpar mensagens anteriores
+            
+            if (files && files.length > 0) {
+                Array.from(files).forEach(function(file) {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'text-sm text-green-600 font-medium';
+                    messageDiv.textContent = 'Arquivo ' + file.name + ' anexado com sucesso';
+                    successMessagesContainer.appendChild(messageDiv);
+                });
+            }
+        });
+    }
+    
     // Busca no select de Tipo de Medida Disciplinar
     const tipoMedidaSelect = document.getElementById('tipo_medida_disciplinar');
     if (tipoMedidaSelect) {

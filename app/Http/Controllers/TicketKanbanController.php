@@ -132,7 +132,7 @@ class TicketKanbanController extends Controller
                 'sla_status' => $ticket->sla_status,
                 'card_class' => $this->resolveCardClass($ticket),
                 'column' => $column,
-                'description_html' => nl2br(e($ticket->description ?? '')),
+                'description_html' => $this->formatDescription($ticket->description ?? ''),
                 'show_url' => route('tickets.show', $ticket),
             ];
         })->values();
@@ -500,6 +500,24 @@ class TicketKanbanController extends Controller
         }
         
         return '';
+    }
+
+    protected function formatDescription(?string $description): string
+    {
+        if (empty($description)) {
+            return '';
+        }
+
+        // Permitir apenas tags HTML seguras: strong, b, br, p, em, i, u
+        $allowedTags = '<strong><b><br><p><em><i><u>';
+        
+        // Converter quebras de linha para <br> primeiro
+        $description = nl2br($description);
+        
+        // Remover tags perigosas mas manter as seguras
+        $description = strip_tags($description, $allowedTags);
+        
+        return $description;
     }
 
 }

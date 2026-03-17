@@ -90,6 +90,11 @@
             background: #ffffff;
             box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
             margin-bottom: 0.75rem;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            touch-action: none;
         }
 
         .kanban-card:hover {
@@ -142,7 +147,7 @@
             columns: {{ $kanbanColumns->toJson() }},
             tickets: {{ $tickets->toJson() }},
             endpoints: {
-                update: '{{ route('tickets.kanban.update-status', ['ticket' => '__TICKET__']) }}'
+                update: '{{ route('tickets.kanban.update-status', ['ticket' => '__TICKET__'], false) }}'
             },
             csrf: '{{ csrf_token() }}'
         })"
@@ -234,7 +239,7 @@
                             <div class="kanban-card cursor-move"
                                 :data-ticket-id="ticket.id"
                                 :class="[ticket.card_class || '', {'opacity-50': loadingTicket === ticket.id}]"
-                                @click="openDetails(ticket)"
+                                @dblclick="openDetails(ticket)"
                             >
                                 <div class="p-4 space-y-3">
                                     <div class="flex items-center justify-between">
@@ -243,7 +248,20 @@
                                             <span class="badge" :class="ticket.priority_badge" x-text="ticket.priority_label"></span>
                                         </div>
                                     </div>
-                                    <h3 class="text-sm font-semibold text-gray-900 line-clamp-2" x-text="ticket.title"></h3>
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="text-sm font-semibold text-gray-900 line-clamp-2 flex-1" x-text="ticket.title"></h3>
+                                        <button 
+                                            @click.stop="openDetails(ticket)"
+                                            class="no-drag ml-2 p-1 text-gray-400 hover:text-gray-600 rounded transition-colors flex-shrink-0"
+                                            title="Ver detalhes"
+                                            type="button"
+                                        >
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
                                     <div class="flex flex-col gap-1 text-xs text-gray-500">
                                         <div class="flex items-center gap-2">
                                             <svg class="h-3 w-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -482,12 +500,28 @@ function kanbanBoard(config) {
         setupSortable() {
             this.destroySortables();
 
+            // Verificar se Sortable está disponível
+            if (typeof Sortable === 'undefined') {
+                console.error('Sortable.js não está carregado!');
+                return;
+            }
+
             this.$nextTick(() => {
-                document.querySelectorAll('[data-kanban-column]').forEach((columnEl) => {
+                const columns = document.querySelectorAll('[data-kanban-column]');
+                
+                if (columns.length === 0) {
+                    console.warn('Nenhuma coluna encontrada para inicializar Sortable');
+                    return;
+                }
+
+                columns.forEach((columnEl) => {
                     const targetColumn = columnEl.dataset.status;
                     const dropzone = columnEl.querySelector('[data-kanban-dropzone]');
 
-                    if (!dropzone) return;
+                    if (!dropzone) {
+                        console.warn(`Dropzone não encontrada para coluna: ${targetColumn}`);
+                        return;
+                    }
 
                     // Variável para armazenar a última posição Y do mouse durante o drag
                     let lastMouseY = null;
@@ -501,11 +535,25 @@ function kanbanBoard(config) {
                     
                     document.addEventListener('dragover', handleDragOver);
                     
+                    // Referência ao contexto Alpine para usar nos callbacks
+                    const alpineContext = this;
+                    
+                    // Verificar se há cards na dropzone
+                    const cards = dropzone.querySelectorAll('.kanban-card');
+                    if (cards.length === 0) {
+                        // Mesmo sem cards, criar o sortable para permitir drop
+                    }
+
                     const sortable = Sortable.create(dropzone, {
-                        group: 'tickets-board',
+                        group: {
+                            name: 'tickets-board',
+                            pull: true,
+                            put: true,
+                        },
                         animation: 200,
-                        handle: '.kanban-card',
+                        handle: null, // Permitir arrastar de qualquer lugar do card
                         draggable: '.kanban-card',
+                        filter: '.no-drag', // Se precisar filtrar algum elemento
                         multiDrag: false,
                         preventOnFilter: false,
                         ghostClass: 'sortable-ghost',
@@ -514,29 +562,28 @@ function kanbanBoard(config) {
                         fallbackOnBody: true,
                         swapThreshold: 0.65,
                         forceFallback: false,
-                        emptyInsertThreshold: 10000,
+                        emptyInsertThreshold: 50, // Reduzido para permitir drop em colunas vazias
                         direction: 'vertical',
                         scroll: true,
                         scrollSensitivity: 100,
                         scrollSpeed: 20,
                         bubbleScroll: true,
+                        delay: 0, // Sem delay para permitir drag imediato
+                        delayOnTouchStart: false,
+                        touchStartThreshold: 5,
+                        forceFallback: false,
                         onMove: (evt, originalEvent) => {
-                            // Sempre permitir movimento se o cursor está dentro da dropzone
-                            if (originalEvent) {
-                                const dropzoneRect = dropzone.getBoundingClientRect();
-                                const y = originalEvent.clientY;
-                                const x = originalEvent.clientX;
-                                
-                                return (
-                                    y >= dropzoneRect.top && 
-                                    y <= dropzoneRect.bottom &&
-                                    x >= dropzoneRect.left && 
-                                    x <= dropzoneRect.right
-                                );
-                            }
+                            // Sempre permitir movimento entre colunas
                             return true;
                         },
                         onAdd: (evt) => {
+                            // Log para debug
+                            console.log('Kanban: Card adicionado à coluna', {
+                                from: evt.from.closest('[data-kanban-column]')?.dataset.status,
+                                to: evt.to.closest('[data-kanban-column]')?.dataset.status,
+                                ticketId: evt.item.dataset.ticketId
+                            });
+                            
                             // Reordenar baseado na posição do mouse se disponível
                             if (lastMouseY && evt.from !== evt.to) {
                                 const dropzone = evt.to;
@@ -570,46 +617,67 @@ function kanbanBoard(config) {
                         },
                         onEnd: (event) => {
                             const ticketId = Number(event.item.dataset.ticketId);
-                            const fromColumn = event.from.closest('[data-kanban-column]')?.dataset.status;
-                            const toColumn = event.to.closest('[data-kanban-column]')?.dataset.status || columnEl.dataset.status;
+                            
+                            // Melhorar detecção das colunas
+                            const fromColumnEl = event.from.closest('[data-kanban-column]');
+                            const toColumnEl = event.to.closest('[data-kanban-column]');
+                            
+                            const fromColumn = fromColumnEl?.dataset.status;
+                            const toColumn = toColumnEl?.dataset.status || columnEl.dataset.status;
 
+                            // Debug: log para verificar se está detectando corretamente
                             if (!ticketId || !fromColumn || !toColumn) {
-                                this.forceRerender();
+                                console.warn('Kanban: Falha na detecção', {
+                                    ticketId,
+                                    fromColumn,
+                                    toColumn,
+                                    fromEl: !!fromColumnEl,
+                                    toEl: !!toColumnEl
+                                });
+                                alpineContext.forceRerender();
                                 return;
                             }
 
                             // Não fazer nada se já está na mesma coluna
                             if (toColumn === fromColumn) {
-                                this.forceRerender();
+                                alpineContext.forceRerender();
                                 return;
                             }
 
-                            const ticket = this.findTicket(ticketId);
+                            const ticket = alpineContext.findTicket(ticketId);
                             if (!ticket) {
-                                this.forceRerender();
+                                console.warn('Kanban: Ticket não encontrado', ticketId);
+                                alpineContext.forceRerender();
                                 return;
                             }
+
+                            console.log('Kanban: Movendo ticket', {
+                                ticketId,
+                                fromColumn,
+                                toColumn,
+                                ticketStatus: ticket.status
+                            });
 
                             if (toColumn === 'finalized') {
-                                this.pendingAction = { ticket, fromColumn, toColumn: 'finalized' };
-                                this.openFinalize(ticket);
-                                this.forceRerender();
+                                alpineContext.pendingAction = { ticket, fromColumn, toColumn: 'finalized' };
+                                alpineContext.openFinalize(ticket);
+                                alpineContext.forceRerender();
                                 return;
                             }
 
                             if (toColumn === 'queue') {
-                                this.pendingAction = { ticket, fromColumn, toColumn: 'queue' };
-                                this.openReturn(ticket);
-                                this.forceRerender();
+                                alpineContext.pendingAction = { ticket, fromColumn, toColumn: 'queue' };
+                                alpineContext.openReturn(ticket);
+                                alpineContext.forceRerender();
                                 return;
                             }
 
                             if (toColumn === 'in_progress' || toColumn === 'waiting_user') {
-                                this.updateTicketColumn(ticket, toColumn);
+                                alpineContext.updateTicketColumn(ticket, toColumn);
                                 return;
                             }
 
-                            this.forceRerender();
+                            alpineContext.forceRerender();
                         },
                     });
 
@@ -637,6 +705,7 @@ function kanbanBoard(config) {
                 .filter(ticket => ticket.column === columnKey)
                 .sort((a, b) => (b.updated_ts || 0) - (a.updated_ts || 0));
         },
+
 
         openDetails(ticket) {
             this.selectedTicket = ticket;
@@ -730,6 +799,7 @@ function kanbanBoard(config) {
             try {
                 const response = await fetch(this.endpoints.update.replace('__TICKET__', ticket.id), {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': this.csrf,

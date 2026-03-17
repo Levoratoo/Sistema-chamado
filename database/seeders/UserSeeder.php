@@ -19,9 +19,9 @@ class UserSeeder extends Seeder
         $roles = Role::all()->keyBy('name');
         $teams = Team::all()->keyBy('name');
         $areas = Area::where('active', true)->get();
+        $areasByKey = $areas->keyBy(fn (Area $area) => $this->normalizeAreaKey($area->name));
 
         $users = [
-            // Admin - vê todas as áreas
             [
                 'name' => 'Administrador',
                 'email' => 'admin@local',
@@ -29,10 +29,35 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role_id' => $roles['admin']->id,
                 'team_id' => null,
-                'areas' => [], // Admin vê todas
+                'areas' => [],
             ],
-            
-            // Gestores - um para cada área principal da interface
+            [
+                'name' => 'Gestor',
+                'email' => 'gestor@local',
+                'login' => 'gestor',
+                'password' => Hash::make('password'),
+                'role_id' => $roles['gestor']->id,
+                'team_id' => null,
+                'areas' => ['Financeiro'],
+            ],
+            [
+                'name' => 'Atendente',
+                'email' => 'atendente@local',
+                'login' => 'atendente',
+                'password' => Hash::make('password'),
+                'role_id' => $roles['atendente']->id,
+                'team_id' => null,
+                'areas' => ['Financeiro'],
+            ],
+            [
+                'name' => 'Usuario',
+                'email' => 'usuario@local',
+                'login' => 'usuario',
+                'password' => Hash::make('password'),
+                'role_id' => $roles['usuario']->id,
+                'team_id' => null,
+                'areas' => [],
+            ],
             [
                 'name' => 'Gestor Financeiro',
                 'email' => 'gestor.financeiro@local',
@@ -61,7 +86,7 @@ class UserSeeder extends Seeder
                 'areas' => ['Compras'],
             ],
             [
-                'name' => 'Gestor Gente e Gestão',
+                'name' => 'Gestor RH',
                 'email' => 'gestor.rh@local',
                 'login' => 'gestor.rh',
                 'password' => Hash::make('password'),
@@ -70,7 +95,7 @@ class UserSeeder extends Seeder
                 'areas' => ['RH'],
             ],
             [
-                'name' => 'Gestor Pré Impressão',
+                'name' => 'Gestor Produto',
                 'email' => 'gestor.preimpressao@local',
                 'login' => 'gestor.preimpressao',
                 'password' => Hash::make('password'),
@@ -79,16 +104,14 @@ class UserSeeder extends Seeder
                 'areas' => ['Produto'],
             ],
             [
-                'name' => 'Gestor RR - Reclamações',
+                'name' => 'Gestor Logistica',
                 'email' => 'gestor.reclamacoes@local',
                 'login' => 'gestor.reclamacoes',
                 'password' => Hash::make('password'),
                 'role_id' => $roles['gestor']->id,
                 'team_id' => null,
-                'areas' => ['Logística'],
+                'areas' => ['Logistica'],
             ],
-            
-            // Atendentes - um para cada área principal
             [
                 'name' => 'Atendente Financeiro',
                 'email' => 'atendente.financeiro@local',
@@ -126,7 +149,7 @@ class UserSeeder extends Seeder
                 'areas' => ['RH'],
             ],
             [
-                'name' => 'Atendente Pré Impressão',
+                'name' => 'Atendente Produto',
                 'email' => 'atendente.preimpressao@local',
                 'login' => 'atendente.preimpressao',
                 'password' => Hash::make('password'),
@@ -135,49 +158,52 @@ class UserSeeder extends Seeder
                 'areas' => ['Produto'],
             ],
             [
-                'name' => 'Atendente Reclamações',
+                'name' => 'Atendente Logistica',
                 'email' => 'atendente.reclamacoes@local',
                 'login' => 'atendente.reclamacoes',
                 'password' => Hash::make('password'),
                 'role_id' => $roles['atendente']->id,
                 'team_id' => null,
-                'areas' => ['Logística'],
-            ],
-            
-            // Usuários finais
-            [
-                'name' => 'Usuario',
-                'email' => 'usuario@local',
-                'login' => 'usuario',
-                'password' => Hash::make('password'),
-                'role_id' => $roles['usuario']->id,
-                'team_id' => null,
-                'areas' => [],
+                'areas' => ['Logistica'],
             ],
         ];
 
         foreach ($users as $userData) {
-            $areaNames = $userData['areas'] ?? [];
+            $desiredAreas = $userData['areas'] ?? [];
             unset($userData['areas']);
-            
-            // Usar login como chave única, já que é único no banco
+
             $user = User::updateOrCreate(
                 ['login' => $userData['login']],
                 $userData
             );
-            
-            // Vincular áreas
-            if (!empty($areaNames)) {
-                $areaIds = $areas->filter(function ($area) use ($areaNames) {
-                    return in_array($area->name, $areaNames);
-                })->pluck('id')->toArray();
-                
-                if (!empty($areaIds)) {
-                    $user->areas()->sync($areaIds);
-                }
+
+            if (empty($desiredAreas)) {
+                continue;
+            }
+
+            $areaIds = collect($desiredAreas)
+                ->map(fn (string $name) => $this->normalizeAreaKey($name))
+                ->map(fn (string $key) => $areasByKey->get($key)?->id)
+                ->filter()
+                ->values()
+                ->all();
+
+            if (!empty($areaIds)) {
+                $user->areas()->sync($areaIds);
             }
         }
     }
+
+    private function normalizeAreaKey(string $value): string
+    {
+        $normalized = mb_strtolower(trim($value), 'UTF-8');
+
+        $normalized = str_replace(
+            ['á', 'à', 'â', 'ã', 'ä', 'é', 'è', 'ê', 'ë', 'í', 'ì', 'î', 'ï', 'ó', 'ò', 'ô', 'õ', 'ö', 'ú', 'ù', 'û', 'ü', 'ç'],
+            ['a', 'a', 'a', 'a', 'a', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'c'],
+            $normalized
+        );
+
+        return preg_replace('/[^a-z0-9]+/', '', $normalized) ?? '';
+    }
 }
-
-

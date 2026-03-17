@@ -6,14 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Printbag - Sistema de Chamados') }} - Login</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='50' font-size='50'>🌱</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='50' font-size='50'>ðŸŒ±</text></svg>">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.vite-assets')
 </head>
 <body class="font-sans antialiased bg-gray-100">
     <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -23,7 +23,7 @@
                 <div class="flex justify-center mb-8">
                     <img src="{{ asset('logo-printbag.svg') }}" alt="Printbag Embalagens" class="h-24 w-auto" style="max-height: 6rem;">
                 </div>
-                <h2 class="mt-6 text-2xl font-bold text-gray-900">Faça login em sua conta</h2>
+                <h2 class="mt-6 text-2xl font-bold text-gray-900">FaÃ§a login em sua conta</h2>
             </div>
         </div>
 
@@ -84,7 +84,7 @@
                             <div class="w-full border-t border-gray-300"></div>
                         </div>
                         <div class="relative flex justify-center text-sm">
-                            <span class="px-2 bg-white text-gray-500">Usuários de teste</span>
+                            <span class="px-2 bg-white text-gray-500">UsuÃ¡rios de teste</span>
                         </div>
                     </div>
 
@@ -94,7 +94,7 @@
                             <p><strong>Admin:</strong> login <code>admin</code> / senha <code>password</code></p>
                             <p><strong>Gestor:</strong> login <code>gestor</code> / senha <code>password</code></p>
                             <p><strong>Atendente:</strong> login <code>atendente</code> / senha <code>password</code></p>
-                            <p><strong>Usuário:</strong> login <code>usuario</code> / senha <code>password</code></p>
+                            <p><strong>UsuÃ¡rio:</strong> login <code>usuario</code> / senha <code>password</code></p>
                         </div>
                     </div>
                 </div>
@@ -102,13 +102,14 @@
         </div>
     </div>
     
-    <!-- Rodapé Login -->
+    <!-- RodapÃ© Login -->
     <footer class="bg-white border-t border-gray-200 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="text-center text-sm text-gray-600">
-                © {{ date('Y') }} Printbag Embalagens. Sistema desenvolvido por <span class="font-semibold text-gray-700">Pedro Levorato</span>
+                Â© {{ date('Y') }} Printbag Embalagens. Sistema desenvolvido por <span class="font-semibold text-gray-700">Pedro Levorato</span>
             </div>
         </div>
     </footer>
+    @include('partials.dev-auto-refresh')
 </body>
 </html>

@@ -21,7 +21,6 @@ class TicketQueueController extends Controller
         $canManageAll = $isAdmin;
         $areaIdsFromProfiles = $user->groupsAreasIds();
         $filterAssignedToMe = $request->boolean('assigned_to_me');
-        $filterOnlyUnassigned = $request->boolean('only_unassigned');
 
         $query = Ticket::query()
             ->with(['requester', 'assignee', 'area'])
@@ -33,8 +32,10 @@ class TicketQueueController extends Controller
                 $query->whereIn('area_id', $ids);
 
                 if ($filterAssignedToMe) {
+                    // Se marcou "Atribuídos a mim", mostra apenas os atribuídos ao usuário
                     $query->where('assignee_id', $user->id);
-                } elseif ($filterOnlyUnassigned) {
+                } else {
+                    // Por padrão, mostra apenas não atribuídos
                     $query->whereNull('assignee_id');
                 }
             } elseif ($isAtendente) {
@@ -42,8 +43,10 @@ class TicketQueueController extends Controller
                 $query->whereIn('area_id', $ids);
 
                 if ($filterAssignedToMe) {
+                    // Se marcou "Atribuídos a mim", mostra apenas os atribuídos ao usuário
                     $query->where('assignee_id', $user->id);
                 } else {
+                    // Por padrão, mostra apenas não atribuídos com status ativos
                     $query->whereNull('assignee_id')
                         ->whereIn('status', [
                             Ticket::STATUS_OPEN,
@@ -54,8 +57,15 @@ class TicketQueueController extends Controller
             } else {
                 $query->where('requester_id', $user->id);
             }
-        } elseif ($filterAssignedToMe) {
-            $query->where('assignee_id', $user->id);
+        } else {
+            // Admin: por padrão mostra apenas não atribuídos
+            if ($filterAssignedToMe) {
+                // Se marcou "Atribuídos a mim", mostra apenas os atribuídos ao usuário
+                $query->where('assignee_id', $user->id);
+            } else {
+                // Por padrão, mostra apenas não atribuídos
+                $query->whereNull('assignee_id');
+            }
         }
 
         if ($request->filled('status')) {
@@ -82,9 +92,8 @@ class TicketQueueController extends Controller
             }
         }
 
-        if ($filterOnlyUnassigned && $canManageAll && ! $filterAssignedToMe) {
-            $query->whereNull('assignee_id');
-        }
+        // O filtro "only_unassigned" agora é o comportamento padrão
+        // Se o usuário desmarcar explicitamente (quando implementarmos essa opção), podemos ajustar aqui
 
         $tickets = $query->paginate(15)->withQueryString();
 
@@ -108,7 +117,7 @@ class TicketQueueController extends Controller
                 'status' => $request->input('status'),
                 'area_id' => $request->input('area_id'),
                 'request_type' => $request->input('request_type'),
-                'only_unassigned' => $request->boolean('only_unassigned'),
+                'only_unassigned' => !$filterAssignedToMe, // Por padrão, mostra não atribuídos (a menos que "Atribuídos a mim" esteja marcado)
                 'assigned_to_me' => $request->boolean('assigned_to_me'),
             ],
         ]);

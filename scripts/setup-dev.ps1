@@ -54,10 +54,10 @@ if ($envContent -notmatch '^APP_URL=') {
 }
 $envContent = (Get-Content '.env') `
     -replace '^APP_URL=.*', 'APP_URL=http://localhost:4173' `
-    -replace '^VITE_DEV_SERVER_URL=.*', 'VITE_DEV_SERVER_URL=http://localhost:5173'
+    -replace '^VITE_DEV_SERVER_URL=.*', 'VITE_DEV_SERVER_URL=http://localhost:3001'
 
 if ($envContent -notmatch '^VITE_DEV_SERVER_URL=') {
-    $envContent += "`nVITE_DEV_SERVER_URL=http://localhost:5173"
+    $envContent += "`nVITE_DEV_SERVER_URL=http://localhost:3001"
 }
 $envContent | Set-Content '.env'
 

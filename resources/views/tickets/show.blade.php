@@ -11,7 +11,11 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="flex items-center gap-3 text-sm text-gray-500">
-                <a href="javascript:history.back()" class="text-primary-600 hover:text-primary-800 font-medium">&larr; Voltar</a>
+                @php
+                    $user = auth()->user();
+                    $canAccessQueue = $user && ($user->isAdmin() || $user->isGestor() || $user->isAtendente());
+                @endphp
+                <a href="{{ $canAccessQueue ? route('queue.index') : route('tickets.index') }}" class="text-primary-600 hover:text-primary-800 font-medium">&larr; Voltar</a>
                 <span class="text-gray-300">|</span>
                 <a href="{{ route('tickets.index') }}" class="hover:text-gray-700">Meus chamados</a>
                 <span class="text-gray-300">|</span>
@@ -70,7 +74,7 @@
                 <div class="bg-white shadow rounded-2xl p-6">
                     <h2 class="text-base font-semibold text-gray-900 mb-3">Descrição</h2>
                     <div class="prose max-w-none text-gray-800 whitespace-pre-line">
-                        {{ $ticket->description }}
+                        {!! nl2br($ticket->description) !!}
                     </div>
                 </div>
 

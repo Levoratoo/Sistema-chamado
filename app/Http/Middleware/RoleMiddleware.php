@@ -13,30 +13,24 @@ class RoleMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (!auth()->check()) {
             return redirect()->route('login');
         }
 
+        if (empty($roles)) {
+            return $next($request);
+        }
+
         $user = auth()->user();
-        
-        // Verificar se o usuário tem a role necessária
-        if (!$user->role || $user->role->name !== $role) {
-            abort(403, 'Acesso negado. Permissão insuficiente.');
+        $roleName = $user->role?->name;
+
+        // Permite passar uma ou varias roles no middleware, ex: role:admin,gestor
+        if ($roleName === null || !in_array($roleName, $roles, true)) {
+            abort(403, 'Acesso negado. Permissao insuficiente.');
         }
 
         return $next($request);
     }
 }
-
-
-
-
-
-
-
-
-
-
-

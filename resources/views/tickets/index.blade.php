@@ -4,35 +4,35 @@
 @once
 @php
     // Mapear Area do banco para perfil da interface (RequestArea)
-    function getRequestAreaName($areaName) {
+    $getRequestAreaName = static function ($areaName) {
         $areaMapping = [
             'Financeiro' => 'Financeiro',
             'TI' => 'TI',
             'Compras' => 'Compras',
-            'RH' => 'Gente e Gestão',
-            'Produto' => 'Pré Impressão',
-            'Logística' => 'RR - Registro de Reclamações',
+            'RH' => 'Gente e GestÃ£o',
+            'Produto' => 'PrÃ© ImpressÃ£o',
+            'LogÃ­stica' => 'RR - Registro de ReclamaÃ§Ãµes',
         ];
         
         if ($areaName && isset($areaMapping[$areaName])) {
             return $areaMapping[$areaName];
         }
         
-        // Para outras áreas, tenta encontrar correspondência parcial
+        // Para outras Ã¡reas, tenta encontrar correspondÃªncia parcial
         if ($areaName) {
-            if (stripos($areaName, 'RH') !== false || stripos($areaName, 'Gente') !== false || stripos($areaName, 'Gestão') !== false) {
-                return 'Gente e Gestão';
+            if (stripos($areaName, 'RH') !== false || stripos($areaName, 'Gente') !== false || stripos($areaName, 'GestÃ£o') !== false) {
+                return 'Gente e GestÃ£o';
             }
-            if (stripos($areaName, 'Produto') !== false || stripos($areaName, 'Pré') !== false || stripos($areaName, 'Impressão') !== false) {
-                return 'Pré Impressão';
+            if (stripos($areaName, 'Produto') !== false || stripos($areaName, 'PrÃ©') !== false || stripos($areaName, 'ImpressÃ£o') !== false) {
+                return 'PrÃ© ImpressÃ£o';
             }
-            if (stripos($areaName, 'Logística') !== false || stripos($areaName, 'Reclamação') !== false || stripos($areaName, 'RR') !== false) {
-                return 'RR - Registro de Reclamações';
+            if (stripos($areaName, 'LogÃ­stica') !== false || stripos($areaName, 'ReclamaÃ§Ã£o') !== false || stripos($areaName, 'RR') !== false) {
+                return 'RR - Registro de ReclamaÃ§Ãµes';
             }
         }
         
         return 'Geral';
-    }
+    };
 @endphp
 <style>
     .column-drag-handle {
@@ -79,7 +79,7 @@
                                     <option value="">Todos</option>
                                     <option value="open" {{ request('status') === 'open' ? 'selected' : '' }}>Aberto</option>
                                     <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>Em andamento</option>
-                                    <option value="waiting_user" {{ request('status') === 'waiting_user' ? 'selected' : '' }}>Aguardando usuário</option>
+                                    <option value="waiting_user" {{ request('status') === 'waiting_user' ? 'selected' : '' }}>Aguardando usuÃ¡rio</option>
                                     <option value="finalized" {{ request('status') === 'finalized' ? 'selected' : '' }}>Finalizado</option>
                                 </select>
                             </div>
@@ -89,11 +89,11 @@
                                 <select name="request_type" id="request_type" class="form-select">
                                     <option value="">Todos</option>
                                     <option value="geral" {{ request('request_type') === 'geral' ? 'selected' : '' }}>Geral</option>
-                                    <option value="reembolso" {{ request('request_type') === 'reembolso' ? 'selected' : '' }}>Solicitação de Reembolso</option>
+                                    <option value="reembolso" {{ request('request_type') === 'reembolso' ? 'selected' : '' }}>SolicitaÃ§Ã£o de Reembolso</option>
                                     <option value="adiantamento" {{ request('request_type') === 'adiantamento' ? 'selected' : '' }}>Adiantamento a Fornecedores</option>
                                     <option value="pagamento_geral" {{ request('request_type') === 'pagamento_geral' ? 'selected' : '' }}>Pagamento Geral</option>
-                                    <option value="devolucao_clientes" {{ request('request_type') === 'devolucao_clientes' ? 'selected' : '' }}>Devolução de Clientes</option>
-                                    <option value="pagamento_importacoes" {{ request('request_type') === 'pagamento_importacoes' ? 'selected' : '' }}>Pagamento de Importações</option>
+                                    <option value="devolucao_clientes" {{ request('request_type') === 'devolucao_clientes' ? 'selected' : '' }}>DevoluÃ§Ã£o de Clientes</option>
+                                    <option value="pagamento_importacoes" {{ request('request_type') === 'pagamento_importacoes' ? 'selected' : '' }}>Pagamento de ImportaÃ§Ãµes</option>
                                     <option value="rh" {{ request('request_type') === 'rh' ? 'selected' : '' }}>RH</option>
                                     <option value="contabilidade" {{ request('request_type') === 'contabilidade' ? 'selected' : '' }}>Contabilidade</option>
                                 </select>
@@ -104,9 +104,9 @@
                                 <select name="priority" id="priority" class="form-select">
                                     <option value="">Todas</option>
                                     <option value="low" {{ request('priority') === 'low' ? 'selected' : '' }}>Baixa</option>
-                                    <option value="medium" {{ request('priority') === 'medium' ? 'selected' : '' }}>Média</option>
+                                    <option value="medium" {{ request('priority') === 'medium' ? 'selected' : '' }}>MÃ©dia</option>
                                     <option value="high" {{ request('priority') === 'high' ? 'selected' : '' }}>Alta</option>
-                                    <option value="critical" {{ request('priority') === 'critical' ? 'selected' : '' }}>Crítica</option>
+                                    <option value="critical" {{ request('priority') === 'critical' ? 'selected' : '' }}>CrÃ­tica</option>
                                 </select>
                             </div>
 
@@ -114,7 +114,7 @@
                                 @if(auth()->user()->canManageTickets())
                                     <div class="flex items-center gap-2">
                                         <input type="checkbox" name="assigned_to_me" id="assigned_to_me" value="1" {{ request('assigned_to_me') ? 'checked' : '' }} class="rounded border-gray-300 text-primary-600 shadow-sm focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50">
-                                        <label for="assigned_to_me" class="text-sm text-gray-700">Atribuídos a mim</label>
+                                        <label for="assigned_to_me" class="text-sm text-gray-700">AtribuÃ­dos a mim</label>
                                     </div>
                                 @endif
 
@@ -163,7 +163,7 @@
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
                                             </svg>
-                                            Título
+                                            TÃ­tulo
                                         </span>
                                     </th>
                                     <th scope="col" data-column="area" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider column-drag-handle whitespace-nowrap">
@@ -171,7 +171,7 @@
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
                                             </svg>
-                                            Área
+                                            Ãrea
                                         </span>
                                     </th>
                                     <th scope="col" data-column="status" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider column-drag-handle whitespace-nowrap">
@@ -203,7 +203,7 @@
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
                                             </svg>
-                                            Atribuído
+                                            AtribuÃ­do
                                         </span>
                                     </th>
                                     <th scope="col" data-column="acoes" class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider column-drag-handle whitespace-nowrap">
@@ -211,7 +211,7 @@
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
                                             </svg>
-                                            Ações
+                                            AÃ§Ãµes
                                         </span>
                                     </th>
                                 </tr>
@@ -232,9 +232,9 @@
                                             @elseif($ticket->request_type === 'pagamento_geral')
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pagamento</span>
                                             @elseif($ticket->request_type === 'devolucao_clientes')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Devolução</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">DevoluÃ§Ã£o</span>
                                             @elseif($ticket->request_type === 'pagamento_importacoes')
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Importação</span>
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">ImportaÃ§Ã£o</span>
                                             @elseif($ticket->request_type === 'rh')
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">RH</span>
                                             @elseif($ticket->request_type === 'contabilidade')
@@ -251,15 +251,15 @@
                                         <td class="px-3 py-4 text-sm text-gray-600 whitespace-nowrap" data-column="area">
                                             @php
                                                 $areaName = $ticket->area?->name ?? '';
-                                                $requestAreaName = getRequestAreaName($areaName);
+                                                $requestAreaName = $getRequestAreaName($areaName);
                                             @endphp
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
                                                 @if($requestAreaName === 'Financeiro') bg-green-100 text-green-800
                                                 @elseif($requestAreaName === 'TI') bg-blue-100 text-blue-800
                                                 @elseif($requestAreaName === 'Compras') bg-orange-100 text-orange-800
-                                                @elseif($requestAreaName === 'Gente e Gestão') bg-purple-100 text-purple-800
-                                                @elseif($requestAreaName === 'Pré Impressão') bg-red-100 text-red-800
-                                                @elseif($requestAreaName === 'RR - Registro de Reclamações') bg-orange-100 text-orange-800
+                                                @elseif($requestAreaName === 'Gente e GestÃ£o') bg-purple-100 text-purple-800
+                                                @elseif($requestAreaName === 'PrÃ© ImpressÃ£o') bg-red-100 text-red-800
+                                                @elseif($requestAreaName === 'RR - Registro de ReclamaÃ§Ãµes') bg-orange-100 text-orange-800
                                                 @else bg-gray-100 text-gray-800
                                                 @endif">
                                                 {{ $requestAreaName }}
@@ -277,7 +277,7 @@
                                         </td>
                                         <td class="px-3 py-4 whitespace-nowrap" data-column="sla">
                                             @php
-                                                // SLA é sempre 7 dias após a abertura do chamado
+                                                // SLA Ã© sempre 7 dias apÃ³s a abertura do chamado
                                                 $slaDate = $ticket->created_at->copy()->addDays(7);
                                                 $now = now();
                                                 
@@ -285,7 +285,7 @@
                                                     // Calcular quantos dias se passaram desde que venceu
                                                     $daysOverdue = (int) $slaDate->diffInDays($now);
                                                     $badgeClass = 'badge-danger';
-                                                    $slaText = 'Vencido há ' . $daysOverdue . ' ' . ($daysOverdue === 1 ? 'dia' : 'dias');
+                                                    $slaText = 'Vencido hÃ¡ ' . $daysOverdue . ' ' . ($daysOverdue === 1 ? 'dia' : 'dias');
                                                 } else {
                                                     // Calcular dias restantes e arredondar para inteiro
                                                     $daysRemaining = (int) round($now->diffInDays($slaDate, false));
@@ -343,14 +343,14 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (!headerRow || !tableBody) return;
     
-    // Ordem padrão das colunas conforme a imagem: ID, ÁREA, TIPO, TÍTULO, PRIORIDADE, SLA, ATRIBUÍDO, STATUS, AÇÕES
+    // Ordem padrÃ£o das colunas conforme a imagem: ID, ÃREA, TIPO, TÃTULO, PRIORIDADE, SLA, ATRIBUÃDO, STATUS, AÃ‡Ã•ES
     const defaultOrder = ['id', 'area', 'tipo', 'titulo', 'prioridade', 'sla', 'atribuido', 'status', 'acoes'];
     
     // Carregar ordem salva do localStorage
     const savedOrder = localStorage.getItem('tickets_table_column_order');
     let columnOrder = savedOrder ? JSON.parse(savedOrder) : defaultOrder;
     
-    // Função para aplicar ordem das colunas
+    // FunÃ§Ã£o para aplicar ordem das colunas
     function applyColumnOrder(order) {
         if (!headerRow || !tableBody) return;
         
@@ -371,14 +371,14 @@ document.addEventListener('DOMContentLoaded', function() {
         // Adicionar na ordem correta
         sortedHeaders.forEach(th => headerRow.appendChild(th));
         
-        // Reordenar células nas linhas do body
+        // Reordenar cÃ©lulas nas linhas do body
         tableBody.querySelectorAll('tr').forEach(row => {
             const cells = Array.from(row.querySelectorAll('td[data-column]'));
             const sortedCells = completeOrder.map(col => 
                 cells.find(td => td.dataset.column === col)
             ).filter(Boolean);
             
-            // Remover todas as células primeiro
+            // Remover todas as cÃ©lulas primeiro
             cells.forEach(td => td.remove());
             
             // Adicionar na ordem correta
@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const completeOrder = newOrder.filter(col => allColumns.includes(col))
                     .concat(allColumns.filter(col => !newOrder.includes(col)));
                 
-                // Aplicar nova ordem nas células do body
+                // Aplicar nova ordem nas cÃ©lulas do body
                 if (tableBody) {
                     tableBody.querySelectorAll('tr').forEach(row => {
                         const cells = Array.from(row.querySelectorAll('td[data-column]'));
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             cells.find(td => td.dataset.column === col)
                         ).filter(Boolean);
                         
-                        // Remover todas as células
+                        // Remover todas as cÃ©lulas
                         cells.forEach(td => td.remove());
                         
                         // Adicionar na nova ordem
